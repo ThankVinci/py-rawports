@@ -4,18 +4,18 @@ import usb.core, usb.util, libusb_package
 from usb.backend import libusb1
 from usb.core import Device
 
-from typing import Union, List, Tuple, Optional
+from typing import Union, List, Tuple
 
 be = libusb1.get_backend(find_library=libusb_package.find_library)
 
-_HWID = Tuple[int, int, Optional[int]] # VID, PID, address
+_HWID = Tuple[int,...] # VID, PID, address(Optional)
 
 class _HWIDMatch:
     def __init__(self, hwID:_HWID):
         self.VID:int = int(hwID[0])
         self.PID:int = int(hwID[1])
         self.ADDR:Union[int, None] = None
-        if(len(hwID) > 2):
+        if(len(hwID) > 2 and hwID[2] is not None):
             self.ADDR = int(hwID[2])
     
     def __call__(self, dev:Device)->bool:
@@ -52,8 +52,8 @@ class _SCANInfo:
 class _USBFinder:
     # _USBFinder.scan will try to scan all deivce that match _SCANInfo
     @classmethod
-    def scan(cls, match_func:_SCANInfo)->Tuple[Device]:
-        __devs_info:List[Device] = []
+    def scan(cls, match_func:_SCANInfo)->Tuple[_DEVInfo,...]:
+        __devs_info:List[_DEVInfo] = []
         if(callable(match_func)):
             for dev in usb.core.find(find_all=True, backend=be, custom_match=match_func):
                 __devs_info.append(_DEVInfo(_HWIDMatch(dev.idVendor, dev.idProduct, dev.address), dev.product))
@@ -62,9 +62,9 @@ class _USBFinder:
     # _USBFinder.find will find only one device that matches _DEVInfo or _SCANInfo
     @classmethod
     def find(cls, match_func:Union[_DEVInfo, _SCANInfo])->Union[Device, None]:
-        __dev = None
+        __dev:Device = None
         if(callable(match_func)):
-            __dev:Device = usb.core.find(find_all=False, backend=be, custom_match=match_func)
+            __dev = usb.core.find(find_all=False, backend=be, custom_match=match_func)
         return __dev
 
 class Comm:
@@ -97,7 +97,7 @@ class Comm:
         self.__dev = None
         return True
 
-    def read(self, size:int, timeout:float=None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         if(self.isclosed()):
             raise IOError('usb is close!')
         if(timeout is not None):
@@ -105,7 +105,7 @@ class Comm:
         data = self.__dev.read(self.__INEP, size, timeout)
         return data.tobytes()
 
-    def write(self, data:bytes, timeout:float=None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         if(self.isclosed()):
             raise IOError('usb is close!')
         if(timeout is not None):

@@ -1,13 +1,13 @@
 from __future__ import annotations
 import os, sys
-from typing import Tuple, Union
+from typing import Union, Tuple
 from pathlib import Path
 
 _PathPair = Tuple[Union[str, Path], Union[str, Path]] # read_path write_path
 _PathMode = Tuple[Union[str, Path], int]
 _PathPairMode = Tuple[Union[str, Path], Union[str, Path], int]
 
-def _checkPathArgs(pthargs:Union[_PathPair, str, _PathMode])->Union[_PathPair, _PathPairMode, None]:
+def _checkPathArgs(pthargs:Union[str, Path, _PathPair, _PathMode])->Union[_PathPair, _PathPairMode, None]:
     __pthpair = None
     if(isinstance(pthargs, (str, Path))):
         __pthpair = (pthargs, pthargs)
@@ -47,7 +47,7 @@ class Comm:
         return not self.isclosed()
     
     # open fd_read fd_write
-    def open(self, pthargs:Union[_PathPair, str, _PathMode])->Comm:
+    def open(self, pthargs:Union[str, Path, _PathPair, _PathMode])->Comm:
         self.close()
         __pthpair = _checkPathArgs(pthargs)
         if(__pthpair is None):
@@ -80,7 +80,7 @@ class Comm:
                     self.__fd_write = -1
         return True
 
-    def read(self, size:int, timeout:float=None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         if(self.isclosed()):
             raise IOError('read file descriptor is close!')
         if(not _is_readable(self.__rmode)):
@@ -88,7 +88,7 @@ class Comm:
             return b''
         return os.read(self.__fd_read, size)
 
-    def write(self, data:bytes, timeout:float=None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         if(self.isclosed()):
             raise IOError('write file descriptor is close!')
         if(not _is_writable(self.__wmode)):

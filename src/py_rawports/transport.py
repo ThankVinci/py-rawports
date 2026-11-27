@@ -40,10 +40,10 @@ class RawPort:
             self.__comm.close()
         return True
     
-    def read(self, size:int, timeout:float = None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         return self.__comm.read(size, timeout)
 
-    def write(self, data:bytes, timeout:float = None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         return self.__comm.write(data, timeout)
     
     # open a communication instance

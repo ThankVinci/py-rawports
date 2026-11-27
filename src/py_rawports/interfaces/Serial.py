@@ -1,6 +1,6 @@
 from __future__ import annotations
 from serial import Serial, serialutil
-from typing import Tuple
+from typing import Union, Tuple
 
 _Serial = Tuple[str, int, int] # serial port, baudrate, bytesize
 
@@ -39,7 +39,7 @@ class Comm:
         self.__com = None
         return True
 
-    def read(self, size:int, timeout:float=None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         if(self.isclosed()):
             raise IOError('serial port is close!')
         self.__com.timeout = timeout
@@ -52,7 +52,7 @@ class Comm:
             size = available
         return self.__com.read(size)
 
-    def write(self, data:bytes, timeout:float=None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         if(self.isclosed()):
             raise IOError('serial port is close!')
         self.__com.write_timeout = timeout

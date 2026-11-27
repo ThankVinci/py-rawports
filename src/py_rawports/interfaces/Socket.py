@@ -34,7 +34,7 @@ class _AddressChecker:
     
     # check (ip, port) and return the address family and (ip, port).
     @classmethod
-    def check(cls, address:_Address)->bool:
+    def check(cls, address:_Address):
         if(isinstance(address, (list, tuple))):
             if(len(address) == 2):
                 status, addressfamily = cls.__checkIpAddr(address[0])
@@ -80,13 +80,13 @@ class Comm:
         self.__socket = None
         return True
     
-    def read(self, size:int, timeout:float=None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         if(self.isclosed()):
             raise IOError('socket is close!')
         self.__socket.settimeout(timeout)
         return self.__socket.recv(size)
     
-    def write(self, data:bytes, timeout:float=None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         if(self.isclosed()):
             raise IOError('socket is close!')
         self.__socket.settimeout(timeout)

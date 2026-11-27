@@ -1,7 +1,7 @@
 from __future__ import annotations
 import io
 from enum import Enum
-from typing import Tuple, Union
+from typing import Union, Tuple
 from pathlib import Path
 
 class OpenMode(Enum):
@@ -24,7 +24,7 @@ _PathPair = Tuple[Union[str, Path], Union[str, Path]] # read_path write_path
 _PathMode = Tuple[Union[str, Path], OpenMode]
 _PathPairMode = Tuple[Union[str, Path], Union[str, Path], OpenMode]
 
-def _checkPathArgs(pth:Union[_PathPair, _PathMode])->Union[_PathPair, _PathPairMode, None]:
+def _checkPathArgs(pth:Union[str, Path, _PathPair, _PathMode])->Union[_PathPair, _PathPairMode, None]:
     __pthpair = None
     if(isinstance(pth, (str, Path))):
         __pthpair = (Path(pth), Path(pth))
@@ -56,7 +56,7 @@ class Comm:
         return not self.isclosed()
     
     # open reader writter
-    def open(self, pthargs:Union[_PathPair, str, _PathMode])->Comm:
+    def open(self, pthargs:Union[str, Path, _PathPair, _PathMode])->Comm:
         self.close()
         __pthpair = _checkPathArgs(pthargs)
         if(__pthpair is None):
@@ -86,7 +86,7 @@ class Comm:
                     self.__writer = None
         return True
 
-    def read(self, size:int, timeout:float=None)->bytes:
+    def read(self, size:int, timeout:Union[float, None] = None)->bytes:
         if(self.isclosed()):
             raise IOError('reader is close!')
         if(not self.__rmode.is_readable() or not self.__reader.readable()):
@@ -94,7 +94,7 @@ class Comm:
             return b''
         return self.__reader.read(size)
 
-    def write(self, data:bytes, timeout:float=None)->int:
+    def write(self, data:bytes, timeout:Union[float, None] = None)->int:
         if(self.isclosed()):
             raise IOError('writter is close!')
         if(not self.__wmode.is_writable() or not self.__writer.writable()):
